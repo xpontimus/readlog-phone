@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a78d6">
+<title>ReadLog Phone</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>ReadLog</h1>
+  <nav>
+    <button data-tab="timer" class="on">Timer</button>
+    <button data-tab="log">Log <span id="unsent" class="badge" hidden></span></button>
+    <button data-tab="readings">Readings</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Timer: the running session, or the list of readings to start one -->
+  <section id="tab-timer">
+    <div id="running" class="card running" hidden>
+      <p class="label">Reading</p>
+      <h2 id="run-title"></h2>
+      <p id="run-clock" class="clock">0:00</p>
+      <p id="run-note" class="muted"></p>
+      <div class="row">
+        <button id="pause" class="btn big">Pause</button>
+        <button id="stop" class="btn big primary">Stop</button>
+      </div>
+    </div>
+    <div id="picker">
+      <input id="search" type="search" placeholder="Find a reading" autocomplete="off">
+      <div id="list"></div>
+      <p class="muted small" id="list-note"></p>
+      <button id="by-hand" class="link">Forgot the timer? Add a session by hand</button>
+    </div>
+  </section>
+
+  <!-- Log: sessions on this phone -->
+  <section id="tab-log" hidden>
+    <div class="card">
+      <button id="send" class="btn big primary">Send to ReadLog</button>
+      <p id="send-note" class="muted small"></p>
+    </div>
+    <div id="sessions"></div>
+    <div class="card quiet">
+      <button id="send-all" class="btn">Send all again</button>
+      <button id="clear-sent" class="btn">Remove sent sessions</button>
+      <p class="muted small">ReadLog skips sessions it already has, so sending again is safe.</p>
+    </div>
+  </section>
+
+  <!-- Readings: load the file ReadLog makes -->
+  <section id="tab-readings" hidden>
+    <div class="card">
+      <h2>Your readings</h2>
+      <p id="readings-info" class="muted"></p>
+      <label class="btn big primary file-btn">Load readings file<input id="load" type="file" accept=".json,application/json,text/plain"></label>
+      <p class="muted small">In ReadLog, open <b>Phone</b> and click <b>Download readings for the phone</b>. Email it to yourself, save it on the phone, then load it here. Your logged sessions stay as they are.</p>
+    </div>
+    <div class="card quiet">
+      <h2>On this phone</h2>
+      <p id="storage-info" class="muted small"></p>
+      <p class="muted small">Everything stays on this phone until you send it. Clearing Chrome's data for this site would delete sessions you haven't sent.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Starting a reading, saving or editing a session -->
+<dialog id="start-dlg">
+  <form method="dialog" id="start-form">
+    <h2 id="start-title"></h2>
+    <p id="start-meta" class="muted small"></p>
+    <label>Start page <input name="start_page" inputmode="text" autocomplete="off"></label>
+    <div class="row">
+      <button value="cancel" class="btn">Cancel</button>
+      <button value="go" class="btn primary">Start</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="save-dlg">
+  <form method="dialog" id="save-form">
+    <h2 id="save-title"></h2>
+    <label id="pick-wrap">Reading <select name="reading_id"></select></label>
+    <div class="grid2">
+      <label>Date <input name="date" type="date" required></label>
+      <label>Minutes <input name="minutes" type="number" min="0" inputmode="numeric"></label>
+      <label>Started <input name="started_at" type="time"></label>
+      <label>Ended <input name="ended_at" type="time"></label>
+      <label>Start page <input name="start_page" autocomplete="off"></label>
+      <label>End page <input name="end_page" autocomplete="off"></label>
+    </div>
+    <label>Section <input name="section" placeholder="e.g. ch. 2" autocomplete="off"></label>
+    <label>Notes <textarea name="notes" rows="2"></textarea></label>
+    <label class="check"><input type="checkbox" name="finished"> I finished this reading</label>
+    <p id="save-warn" class="warn small" hidden></p>
+    <div class="row">
+      <button value="discard" id="discard" class="btn danger">Discard</button>
+      <button value="save" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
