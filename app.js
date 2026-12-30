@@ -183,34 +183,42 @@ function renderLog() {
 }
 
 // ---- sending: a file you share by email or messaging ------------------------------------
-async function send(which) {
+// how: "share" opens Android's share menu (Gmail, Messages…); "save" puts the file in Downloads.
+async function send(which, how = "share") {
   if (!which.length) { toast("Nothing to send."); return; }
   const now = new Date();
   const body = JSON.stringify({ app: "readlog-phone", kind: "sessions", version: 1,
     exported_at: `${localDate(now)}T${hhmm(now)}:${pad(now.getSeconds())}`,
     sessions: which.map(({ savedAt, sentAt, ...s }) => s) }, null, 1);
   const name = `readlog-sessions-${localDate(now)}`;
-  // Android can share a .json file on some phones only; a .txt (same contents) always works.
-  const files = [new File([body], name + ".json", { type: "application/json" }),
-                 new File([body], name + ".txt", { type: "text/plain" })];
-  const f = files.find(x => navigator.canShare && navigator.canShare({ files: [x] }));
-  try {
-    if (f) await navigator.share({ files: [f], title: "ReadLog sessions" });
-    else {                                          // no sharing: save the file to Downloads instead
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(files[0]); a.download = files[0].name; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  // Chrome on Android refuses to share .json files ("Permission denied"), so share a .txt with
+  // the same contents; ReadLog reads either.
+  const file = new File([body], name + ".txt", { type: "text/plain" });
+  let shared = false;
+  if (how === "share" && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "ReadLog sessions" });
+      shared = true;
+    } catch (e) {
+      if (e.name === "AbortError") return;          // you closed the share menu: leave them unsent
+      // any other refusal: fall through and save the file instead
     }
-  } catch (e) {
-    if (e.name !== "AbortError") toast("Couldn't share the file: " + e.message);
-    return;                                         // cancelled: leave them unsent
+  }
+  if (!shared) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
   const t = Date.now();
   which.forEach(s => { s.sentAt = s.sentAt || t; });
-  save(); render(); toast(f ? "Sent. Open the file in ReadLog's Phone page." : "Saved to Downloads.");
+  save(); render();
+  toast(shared ? "Sent. Open the file in ReadLog's Phone page."
+               : `Saved ${file.name} to Downloads. Attach it to an email to yourself.`);
 }
 $("send").addEventListener("click", () => send(S.sessions.filter(s => !s.sentAt)));
 $("send-all").addEventListener("click", () => send(S.sessions));
+$("save-file").addEventListener("click", () => send(S.sessions.filter(s => !s.sentAt).length ? S.sessions.filter(s => !s.sentAt) : S.sessions, "save"));
 $("clear-sent").addEventListener("click", () => {
   const n = S.sessions.filter(s => s.sentAt).length;
   if (!n) { toast("No sent sessions to remove."); return; }

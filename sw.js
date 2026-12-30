@@ -3,7 +3,7 @@
 // the app's storage on the phone, see app.js).
 //
 // After you change any file on GitHub, raise VERSION so phones fetch the new files.
-const VERSION = "rlp-1";
+const VERSION = "rlp-2";
 const FILES = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest",
                "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 

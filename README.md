@@ -62,5 +62,5 @@ Both are plain JSON, so you can open them in any text editor.
 - **Sessions file** (phone → ReadLog): `{"app": "readlog-phone", "kind": "sessions", "sessions": [...]}`.
   Each session has a `uid` (the phone's id for it), `reading_id`, `date`, `started_at`,
   `ended_at`, `minutes` (time running, without pauses), `start_page`, `end_page`,
-  `section`, `notes` and `finished`. Some phones can only share it as `.txt`. The contents
-  are the same and ReadLog takes either.
+  `section`, `notes` and `finished`. The phone shares it as a `.txt` file (Chrome on Android won't share
+  `.json` files); the contents are JSON all the same, and ReadLog takes either.
